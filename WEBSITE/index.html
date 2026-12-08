@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raiden Perspective - Portfolio</title>
+    <style>
+        @font-face {
+            font-family: 'TWK Lausanne';
+            src: url('fonts/TWKLausanne-200.otf') format('opentype');
+            font-weight: 200;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'TWK Lausanne';
+            src: url('fonts/TWKLausanne-400.otf') format('opentype');
+            font-weight: 400;
+            font-style: normal;
+        }
+        @font-face {
+            font-family: 'Kommuna Trial Narrow';
+            src: url('fonts/KommunaNarrowBold.otf') format('opentype');
+            font-weight: bold;
+            font-style: normal;
+        }
+
+        :root {
+            --bg-left: #000000;
+            --bg-right: #d9d9d9;
+            --text-left: #d9d9d9; 
+            --text-right: #000000;
+            --accent-red: #C50000;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden; 
+            font-family: 'TWK Lausanne', sans-serif;
+            background: linear-gradient(90deg, var(--bg-left) 50%, var(--bg-right) 50%);
+        }
+
+        .logo-placeholder { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; z-index: 20; pointer-events: none; margin: 0; padding: 0; }
+        .logo-placeholder img { position: absolute; top: 0; left: 0; width: 100%; height: auto; margin: 0; padding: 0; pointer-events: auto; cursor: pointer; transition: opacity 0.15s ease-in-out; }
+        .logo-default { opacity: 1; }
+        .logo-hover { opacity: 0; }
+        .logo-placeholder:hover .logo-default { opacity: 0; }
+        .logo-placeholder:hover .logo-hover { opacity: 1; }
+        
+        .mobile-logo { display: none !important; }
+
+        .nav-container { position: fixed; top: 85px; width: 100%; display: flex; justify-content: space-between; align-items: center; z-index: 30; pointer-events: auto; }
+        .nav-btn { font-family: 'TWK Lausanne', sans-serif; font-weight: 200; font-size: 1.5rem; text-decoration: none; padding: 4px 8px; cursor: pointer; transition: all 0.2s ease; }
+        .nav-btn:hover { opacity: 0.7; }
+        .btn-about { background-color: var(--bg-right); color: var(--text-right); margin-left: 5%; }
+        .btn-about.active-about { color: var(--accent-red); font-weight: 400; opacity: 1 !important; }
+        .btn-archive { background-color: var(--bg-left); color: var(--text-left); position: absolute; left: 50%; transform: translateX(-50%); }
+        .btn-archive.active-archive { color: var(--accent-red) !important; font-weight: 400; opacity: 1 !important; }
+        .btn-contact { background-color: var(--bg-left); color: var(--text-left); margin-right: 5%; }
+        .btn-contact.active-contact { color: var(--accent-red) !important; font-weight: 400; opacity: 1 !important; }
+
+ 
+        .view-section { display: flex; width: 100%; height: 100vh; position: relative; z-index: 10; }
+        #view-about { display: none; }
+        #view-archive { display: none; }
+        #view-contact { display: none; }
+        .half { width: 50%; height: 100vh; overflow-y: auto; padding-top: 240px; padding-bottom: 100px; padding-left: 5%; padding-right: 5%; box-sizing: border-box; position: relative; }
+        .half::-webkit-scrollbar { display: none; }
+        .half { -ms-overflow-style: none; scrollbar-width: none; }
+        .left-half { color: var(--text-left); }
+        .right-half { color: var(--text-right); }
+
+        .section-title { font-family: 'Kommuna Trial Narrow', serif; font-weight: bold; font-size: 1.2rem; text-align: center; text-decoration: underline; text-underline-offset: 4px; margin-bottom: 50px; letter-spacing: 1px; }
+        table { width: 100%; border-collapse: collapse; }
+        
+        th { font-family: 'TWK Lausanne', sans-serif; font-weight: 400; font-size: 1.2rem; text-align: left; padding-bottom: 25px; position: relative; vertical-align: bottom; line-height: 1.1; }
+        .left-half th { border-bottom: 1px solid var(--text-left); }
+        .right-half th { border-bottom: 1px solid var(--text-right); }
+
+        /* INTERACTIVE ROWS */
+        .interactive-row { cursor: pointer; }
+        .interactive-row td { font-family: 'TWK Lausanne', sans-serif; font-weight: 200; font-size: 0.95rem; padding: 14px 0; line-height: 1.1; vertical-align: top; letter-spacing: 0.5px; transition: all 0.1s ease; }
+        .interactive-row:hover td { font-weight: 400; color: var(--accent-red); }
+        .interactive-row.active-project td { font-weight: 400; color: var(--accent-red); }
+        
+        .left-table th:nth-child(1), .left-table td:nth-child(1) { width: 30%; }
+        .left-table th:nth-child(2), .left-table td:nth-child(2) { width: 60%; padding-right: 15px; }
+        .left-table th:nth-child(3), .left-table td:nth-child(3) { width: 10%; text-align: right; }
+        .right-table th:nth-child(1), .right-table td:nth-child(1) { width: 25%; }
+        .right-table th:nth-child(2), .right-table td:nth-child(2) { width: 40%; }
+        .right-table th:nth-child(3), .right-table td:nth-child(3) { width: 25%; }
+        .right-table th:nth-child(4), .right-table td:nth-child(4) { width: 10%; text-align: right; }
+
+        .project-content-container { display: none; flex-direction: column; width: 100%; position: relative; z-index: 25; } 
+
+        .inline-project-container { display: none; flex-direction: column; width: 100%; align-items: center; position: relative; z-index: 25; }
+        
+        .inline-slideshow-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            gap: 15px;
+            margin-bottom: 25px;
+            margin-top: 10px;
+        }
+        
+        .inline-main-img {
+            max-width: calc(100% - 110px);
+            max-height: 45vh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .inline-main-img:hover { opacity: 0.8; }
+        
+        .inline-arrow {
+            color: var(--accent-red);
+            font-size: 3rem;
+            font-weight: 200;
+            padding: 0 10px;
+            cursor: pointer;
+            user-select: none;
+            transition: opacity 0.2s;
+            position: relative;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+        .inline-arrow:hover { opacity: 0.5; }
+
+        .inline-thumbnails { display: flex; justify-content: center; gap: 30px; margin-bottom: 40px; width: 85%; flex-wrap: wrap; position: relative; z-index: 10; }
+        .inline-thumbnails img,
+        .inline-thumbnails video { width: 55px; height: 55px; object-fit: contain; cursor: pointer; opacity: 0.5; transition: opacity 0.2s, border 0.2s; border: 1px solid transparent; transform: scale(1.4); }
+        .inline-thumbnails img:hover,
+        .inline-thumbnails video:hover { opacity: 1; }
+        .inline-thumbnails img.active-thumb,
+        .inline-thumbnails video.active-thumb { opacity: 1; border-color: var(--accent-red); }
+        
+        .inline-desc { font-family: 'TWK Lausanne', sans-serif; font-weight: 400; font-size: 0.95rem; line-height: 1.3; color: var(--accent-red); width: 85%; text-align: center; padding-bottom: 60px; position: relative; z-index: 10; }
+
+        .archive-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: 100%; padding-bottom: 50px; }
+        .archive-placeholder { width: 100%; aspect-ratio: 3 / 2; cursor: pointer; transition: opacity 0.2s; background-size: cover; background-position: center; }
+        .archive-placeholder:hover { opacity: 0.7; }
+        .left-archive-grid .archive-placeholder { background-color: var(--bg-right); }
+        .right-archive-grid .archive-placeholder { background-color: var(--bg-left); }
+
+
+        .contact-container { display: flex; justify-content: center; align-items: flex-start; width: 100%; height: 100%; }
+        .contact-link { font-family: 'Kommuna Trial Narrow', serif; font-weight: bold; font-size: 11rem; color: var(--accent-red); text-decoration: none; transition: opacity 0.2s ease; line-height: 1; }
+        .contact-link:hover { opacity: 0.7; }
+        .contact-link u { text-decoration-thickness: 10px; text-underline-offset: 15px; }
+
+        #lightbox { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.3); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); z-index: 100; align-items: center; justify-content: center; flex-direction: column; }
+        #lightbox-img,
+        #lightbox-video { max-width: 85%; max-height: 75vh; object-fit: contain; user-select: none; }
+        .lightbox-close { position: absolute; top: 40px; right: 50px; color: #ffffff; font-family: 'TWK Lausanne', sans-serif; font-size: 3rem; font-weight: 200; cursor: pointer; transition: color 0.2s; line-height: 1; z-index: 105; }
+        .lightbox-arrow { position: absolute; top: 50%; transform: translateY(-50%); color: #ffffff; font-size: 4rem; font-weight: 200; cursor: pointer; padding: 20px; user-select: none; transition: color 0.2s; z-index: 105; }
+        .lightbox-arrow:hover, .lightbox-close:hover { color: var(--accent-red); }
+        #lightbox-prev { left: 3%; }
+        #lightbox-next { right: 3%; }
+
+        .lightbox-thumbnails { display: flex; justify-content: center; align-items: center; gap: 15px; position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); width: 85%; flex-wrap: wrap; z-index: 105; }
+        .lightbox-thumbnails img,
+        .lightbox-thumbnails video { width: 60px; height: 60px; object-fit: contain; cursor: pointer; opacity: 0.5; transition: opacity 0.2s, border 0.2s; border: 2px solid transparent; }
+        .lightbox-thumbnails img:hover,
+        .lightbox-thumbnails video:hover { opacity: 1; }
+        .lightbox-thumbnails img.active-thumb,
+        .lightbox-thumbnails video.active-thumb { opacity: 1; border-color: var(--accent-red); }
+        .lightbox-more-count {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 60px;
+            height: 60px;
+            color: #ffffff;
+            font-family: 'TWK Lausanne', sans-serif;
+            font-weight: 400;
+            font-size: 1.1rem;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.2s, border-color 0.2s;
+        }
+        .lightbox-more-count:hover {
+            color: var(--accent-red);
+            border-color: var(--accent-red);
+        }
+
+        .about-left-layout { display: flex; align-items: flex-start; justify-content: center; padding-right: 0; gap: 20px; width: 100%; }
+        .about-left-layout img { width: 320px; height: auto; object-fit: cover; }
+        .about-stacked-text { display: flex; flex-direction: column; color: var(--accent-red); font-family: 'Kommuna Trial Narrow', serif; font-weight: bold; font-size: 7.5rem; line-height: 0.85; margin-top: -15px; }
+        .about-stacked-text u { text-decoration-thickness: 5px; text-underline-offset: 8px; }
+        .about-bio { max-width: 550px; margin: 0 auto; font-family: 'TWK Lausanne', sans-serif; font-weight: 400; font-size: 0.95rem; line-height: 1.3; color: var(--text-right); }
+        .about-bio p { margin-bottom: 15px; }
+
+        @media (max-width: 768px) {
+            body, html {
+                background: linear-gradient(180deg, var(--bg-left) 50%, var(--bg-right) 50%);
+            }
+            
+            .view-section { flex-direction: column; }
+            
+            .half {
+                width: 100%;
+                height: 50vh;
+                padding: 130px 5% 40px 5%; 
+            }
+
+            .right-half {
+                padding-top: 25px;
+            }
+
+
+            .desktop-logo { display: none !important; }
+            .mobile-logo { display: block !important; }
+
+            .logo-placeholder:hover .logo-default.mobile-logo { opacity: 1; }
+            .logo-placeholder:hover .logo-hover.mobile-logo { opacity: 0; }
+
+
+            .nav-container {
+                top: 75px; 
+                padding: 0 5%;
+                width: 100%;
+                box-sizing: border-box;
+                z-index: 30;
+            }
+            
+            .btn-about, .btn-archive, .btn-contact {
+                background-color: var(--bg-right) !important;
+                color: var(--text-right) !important;
+                margin: 0 !important;
+                font-size: 0.9rem !important; 
+                padding: 2px 8px !important;
+            }
+            
+            .btn-archive {
+                position: static;
+                transform: none;
+            }
+            
+            .btn-about.active-about, .btn-archive.active-archive, .btn-contact.active-contact {
+                color: var(--accent-red) !important;
+            }
+
+            th, .section-title { font-size: 1rem; margin-bottom: 30px; padding-bottom: 15px; }
+            .interactive-row td { font-size: 0.75rem; padding: 6px 0; }
+
+            .archive-grid { grid-template-columns: repeat(2, 1fr); }
+            
+            .inline-thumbnails { width: 100%; margin-bottom: 20px; gap: 20px; }
+            .inline-thumbnails img,
+            .inline-thumbnails video { width: 40px; height: 40px; }
+
+            .lightbox-thumbnails { bottom: 15px; gap: 8px; }
+            .lightbox-thumbnails img,
+            .lightbox-thumbnails video { width: 40px; height: 40px; }
+            .lightbox-more-count { min-width: 40px; height: 40px; font-size: 0.85rem; }
+
+            .contact-link { font-size: 5rem; line-height: 1.2; }
+            .contact-container { align-items: center; }
+
+         
+            .about-left-layout { flex-direction: column; align-items: center; gap: 5px; }
+            .about-left-layout img { width: 160px; }
+            .about-stacked-text { font-size: 3rem; flex-direction: row; gap: 10px; margin-top: 15px; }
+            .about-bio { font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+
+    <div class="logo-placeholder" onclick="goHome()">
+
+        <img src="splitlogo.png" class="logo-default desktop-logo" alt="Raiden Perspective">
+        <img src="splitlogofull.png" class="logo-hover desktop-logo" alt="Raiden Perspective Hover">
+        
+
+        <img src="logoweb.png" class="logo-default mobile-logo" alt="Raiden Perspective">
+        <img src="logowebclicked.png" class="logo-hover mobile-logo" alt="Raiden Perspective Hover">
+    </div>
+
+
+    <nav class="nav-container">
+        <a class="nav-btn btn-about" id="btn-about" onclick="showAbout()">About</a>
+        <a class="nav-btn btn-archive" id="btn-archive" onclick="showArchive()">Archive</a>
+        <a class="nav-btn btn-contact" id="btn-contact" onclick="showContact()">Contact</a>
+    </nav>
+
+    <div id="view-work" class="view-section">
+        
+        <div class="half left-half">
+            
+            <div id="default-left-content">
+                <h2 class="section-title">COMMISSION-BASED WORK</h2>
+                <table class="left-table">
+                    <tr class="header-row"><th>CLIENT</th><th>CATEGORY</th><th>YEAR</th></tr>
+                    
+                    <tr class="interactive-row" id="row-thrown" onclick="setCommissionProject('thrown')" onmouseenter="previewCommissionProject('thrown')" onmouseleave="restoreCommissionProject()">
+                        <td>Thrown</td><td>Creative Direction / Merchandise Design / Type Design</td><td>2026</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-iidf" onclick="setCommissionProject('iidf')" onmouseenter="previewCommissionProject('iidf')" onmouseleave="restoreCommissionProject()">
+                        <td>If I Die First</td><td>Vinyl Packaging / Type Design / Creative Direction</td><td>2023</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-vended" onclick="setCommissionProject('vended')" onmouseenter="previewCommissionProject('vended')" onmouseleave="restoreCommissionProject()">
+                        <td>Vended</td><td>Merchandise Design</td><td>2024</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-grim" onclick="setCommissionProject('grim')" onmouseenter="previewCommissionProject('grim')" onmouseleave="restoreCommissionProject()">
+                        <td>Grim</td><td>Merchandise Design</td><td>2026</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-underexile" onclick="setCommissionProject('underexile')" onmouseenter="previewCommissionProject('underexile')" onmouseleave="restoreCommissionProject()">
+                        <td>Under Exile</td><td>Merchandise Design</td><td>2026</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-deadawake" onclick="setCommissionProject('deadawake')" onmouseenter="previewCommissionProject('deadawake')" onmouseleave="restoreCommissionProject()">
+                        <td>Dead/Awake</td><td>Art Direction / Album Art / Vinyl Packaging</td><td>2023</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-gaeven" onclick="setCommissionProject('gaeven')" onmouseenter="previewCommissionProject('gaeven')" onmouseleave="restoreCommissionProject()">
+                        <td>Gaeven</td><td>Art Direction / Single Cover Art</td><td>2025</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-halfme" onclick="setCommissionProject('halfme')" onmouseenter="previewCommissionProject('halfme')" onmouseleave="restoreCommissionProject()">
+                        <td>Half Me</td><td>Merchandise Design</td><td>2025</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-deeznuts" onclick="setCommissionProject('deeznuts')" onmouseenter="previewCommissionProject('deeznuts')" onmouseleave="restoreCommissionProject()">
+                        <td>Deez Nuts</td><td>Merchandise Design</td><td>2025</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-voiles" onclick="setCommissionProject('voiles')" onmouseenter="previewCommissionProject('voiles')" onmouseleave="restoreCommissionProject()">
+                        <td>Voiles</td><td>Album Artwork, Branding</td><td>2026</td>
+                    </tr>
+                </table>
+            </div>
+
+            
+            <div id="project-content-formruin" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('formruin', -1)">&#8249;</span>
+                    <img id="formruin-inline-img" class="inline-main-img" src="formruin/1.png" onclick="openLightbox('formruin', state.formruin.index)" alt="Form/Ruin">
+                    <span class="inline-arrow" onclick="changeInlineImage('formruin', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="formruin-thumbnails"></div>
+                <div class="inline-desc">
+                    <p>“Form/Ruin” is a photography project that captures broken, beyond repair car parts and recontextualises them into colorful, lively prints. Captured in a span of 2 months, visiting a car wreck park, the images capture so much detail with the help of micro lenses and usage of flashes and external lighting.</p>
+                    <p>The idea started by looking at the Dutch second-hand car selling website, Marktplaats, and noticing sellers hiding damaged cars, by trying to guilt trip people into buying them. This was the starting point that made me want to give these wrecked cars a last chance, and repurpose them into possible prints, screen-savers and textures.</p>
+                </div>
+            </div>
+
+
+            <div id="project-content-artpeas" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('artpeas', -1)">&#8249;</span>
+                    <img id="artpeas-inline-img" class="inline-main-img" src="artpeas/3.png" style="display: none;" onclick="openLightbox('artpeas', state.artpeas.index)" alt="Art Peas">
+                    <video id="artpeas-inline-video" class="inline-main-img" src="artpeas/1.mp4" autoplay loop muted playsinline onclick="openLightbox('artpeas', state.artpeas.index)"></video>
+                    <span class="inline-arrow" onclick="changeInlineImage('artpeas', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="artpeas-thumbnails"></div>
+                <div class="inline-desc"><p>Art Peas was a collective in which art was translated into food. By an art exhibition inside Heisa KoffieBar, 3 artists were drafted and their art projects were transformed into themed dishes, that were eaten by a sold out crowd, followed by an afterparty. My contribution to the collective stood into the art direction, creating promos, menus, and posters for the event.</p></div>
+            </div>
+
+            <div id="project-content-bouncebond" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('bouncebond', -1)">&#8249;</span>
+                    <img id="bouncebond-inline-img" class="inline-main-img" src="bouncebond/1.jpg" onclick="openLightbox('bouncebond', state.bouncebond.index)" alt="Bounce & Bond">
+                    <span class="inline-arrow" onclick="changeInlineImage('bouncebond', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="bouncebond-thumbnails"></div>
+                <div class="inline-desc"><p>Bounce & Bond is a unique multi-functional ping pong table. Besides having a fun time together, the table allows for accessible socializing and to become acquainted with eachother.
+The topics that are screen printed on the table serve as conversation topics.</p>
+<p>Throughout the process we researched by making and experimented with materials and meaning to reinterpret the game of ping pong.
+The table has foldable legs, as well as a detachable net, which makes it easy to store.</p>
+                </div>
+            </div>
+
+            <div id="project-content-punctuation" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('punctuation', -1)">&#8249;</span>
+                    <img id="punctuation-inline-img" class="inline-main-img" src="punctuation/1.png" onclick="openLightbox('punctuation', state.punctuation.index)" alt="Punctuation">
+                    <span class="inline-arrow" onclick="changeInlineImage('punctuation', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="punctuation-thumbnails"></div>
+                <div class="inline-desc"><p>A1 Typographical Posters that explore how the environment and punctuation symbols connect in our day to day life by observing multiple objects and surfaces that create the impression of a punctuation mark.
+</p></div>
+            </div>
+
+            <div id="project-content-faultlines" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('faultlines', -1)">&#8249;</span>
+                    <img id="faultlines-inline-img" class="inline-main-img" src="faultlines/0.JPG" onclick="openLightbox('faultlines', state.faultlines.index)" alt="Fault Lines">
+                    <span class="inline-arrow" onclick="changeInlineImage('faultlines', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="faultlines-thumbnails"></div>
+                <div class="inline-desc"><p>Translating Martin Crimp's "Cruel & Tender" book into a series of 20 photographs created in a DIY studio space inside my student apartament.</p></div>
+            </div>
+
+            <div id="project-content-protocol" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('protocol', -1)">&#8249;</span>
+                    <img id="protocol-inline-img" class="inline-main-img" src="protocolcursive/1.JPG" onclick="openLightbox('protocol', state.protocol.index)" alt="Protocol: Cursive">
+                    <span class="inline-arrow" onclick="changeInlineImage('protocol', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="protocol-thumbnails"></div>
+                <div class="inline-desc"><p>Protocol: Cursive stores over 10 languages’ Pangrams (sentence that contains all letters of its specific alphabet), in the case of a future dominated by online typing, which will eventually lead to handwriting becoming unreadable.  Each sentence was handwritten by a native speaker and then traced carefully, digitally. On top of that, the counter-space of the drawn letters is used in order to include its “translation”, through a sans-serif font. The object being heavily inspired by the function of the Rosetta Stone.  Also, the metal is shaped based on all the letters of the english alphabet coming together as one.</p></div>
+            </div>
+
+            <div id="project-content-strata" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('strata', -1)">&#8249;</span>
+                    <img id="strata-inline-img" class="inline-main-img" src="strata/1.JPG" onclick="openLightbox('strata', state.strata.index)" alt="Strata">
+                    <span class="inline-arrow" onclick="changeInlineImage('strata', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="strata-thumbnails"></div>
+                <div class="inline-desc"><p>Strata is a collaborative publication made with Antonio Zafranovic which explores our assigned word theme "card", during our visit at Gelders Geologisch Museum, in Velp, Netherlands. Having recorded our visit on a VHS camera, we tackle the glitches and disruption of such an old medium through type blurring, frame selection, printing and scanning.</p></div>
+            </div>
+
+            <div id="project-content-illegal" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('illegal', -1)">&#8249;</span>
+                    <img id="illegal-inline-img" class="inline-main-img" src="illegal/2.png" style="display: none;" onclick="openLightbox('illegal', state.illegal.index)" alt="(Il)Legal">
+                    <video id="illegal-inline-video" class="inline-main-img" src="illegal/1.mov" autoplay loop muted playsinline onclick="openLightbox('illegal', state.illegal.index)"></video>
+                    <span class="inline-arrow" onclick="changeInlineImage('illegal', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="illegal-thumbnails"></div>
+                <div class="inline-desc"><p>(Il)Legal is an online graffiti tool that was created by spraying with over 20 spray caps. All the results were scanned and then made into custom brush tools that could be modified by pen pressure.</p></div>
+            </div>
+
+            <div id="project-content-crowdcontrol" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('crowdcontrol', -1)">&#8249;</span>
+                    <img id="crowdcontrol-inline-img" class="inline-main-img" src="crowdcontrol/0.JPG" onclick="openLightbox('crowdcontrol', state.crowdcontrol.index)" alt="Crowd Control">
+                    <span class="inline-arrow" onclick="changeInlineImage('crowdcontrol', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="crowdcontrol-thumbnails"></div>
+                <div class="inline-desc"><p>Crowd Control focuses around Rijks Museum's photo archive and selects photographs of jazz shows from Amsterdam in the 1970s and 1980. The imagery is purposefully arranged to capture the feeling of such a show. From queuing to enter the venue, to sitting down, the emotions of the show and the grand finale, the publication guides the viewer through it all.</p></div>
+            </div>
+
+        </div>
+
+        <div class="half right-half">
+            
+            <div id="default-right-content">
+                <h2 class="section-title">INDIVIDUAL WORK</h2>
+                <table class="right-table">
+                    <tr class="header-row"><th>PROJECT<br>NAME</th><th>CATEGORY</th><th>SUBJECT</th><th>YEAR</th></tr>
+                    
+                    <tr class="interactive-row" id="row-formruin" onclick="setIndividualProject('formruin')" onmouseenter="previewIndividualProject('formruin')" onmouseleave="restoreIndividualProject()">
+                        <td>Form/Ruin</td><td>Photography / Book Design</td><td>Design Research</td><td>2025</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-artpeas" onclick="setIndividualProject('artpeas')" onmouseenter="previewIndividualProject('artpeas')" onmouseleave="restoreIndividualProject()">
+                        <td>Art Peas</td><td>Creative Direction / Event Organising</td><td>Co-Lab</td><td>2025</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-bouncebond" onclick="setIndividualProject('bouncebond')" onmouseenter="previewIndividualProject('bouncebond')" onmouseleave="restoreIndividualProject()">
+                        <td>Bounce & Bond</td><td>Product Design / Screen Printing</td><td>Co-Lab</td><td>2025</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-faultlines" onclick="setIndividualProject('faultlines')" onmouseenter="previewIndividualProject('faultlines')" onmouseleave="restoreIndividualProject()">
+                        <td>Fault Lines</td><td>Photography / Book Design</td><td>Curiosity & Method</td><td>2026</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-protocol" onclick="setIndividualProject('protocol')" onmouseenter="previewIndividualProject('protocol')" onmouseleave="restoreIndividualProject()">
+                        <td>Protocol: Cursive</td><td>Product Design / Metal Etching</td><td>Design Research</td><td>2026</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-strata" onclick="setIndividualProject('strata')" onmouseenter="previewIndividualProject('strata')" onmouseleave="restoreIndividualProject()">
+                        <td>Strata</td><td>Type, Book Design / Photography </td><td>Type & Typography</td><td>2026</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-illegal" onclick="setIndividualProject('illegal')" onmouseenter="previewIndividualProject('illegal')" onmouseleave="restoreIndividualProject()">
+                        <td>(II)Legal</td><td>Code Design / Tool-Making</td><td>Interactive Media</td><td>2025</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-punctuation" onclick="setIndividualProject('punctuation')" onmouseenter="previewIndividualProject('punctuation')" onmouseleave="restoreIndividualProject()">
+                        <td>Punctuation</td><td>Type Design / Photography</td><td>Type & Typography</td><td>2025</td>
+                    </tr>
+                    <tr class="interactive-row" id="row-crowdcontrol" onclick="setIndividualProject('crowdcontrol')" onmouseenter="previewIndividualProject('crowdcontrol')" onmouseleave="restoreIndividualProject()">
+                        <td>Crowd Control</td><td>Book Design</td><td>Curiosity & Method</td><td>2025</td>
+                    </tr>
+                </table>
+            </div>
+
+
+            <div id="project-content-thrown" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('thrown', -1)">&#8249;</span>
+                    <img id="thrown-inline-img" class="inline-main-img" src="thrown/speakers.png" onclick="openLightbox('thrown', state.thrown.index)" alt="Thrown">
+                    <span class="inline-arrow" onclick="changeInlineImage('thrown', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="thrown-thumbnails"></div>
+                <div class="inline-desc">
+                    <p>Merchandise collection for Thrown's debut record "unwanted". I was asked by the band's lead singer, Marcus, to take full creative control on this collection and to create based on the band's song themes and aesthetics. That is why I chose to rely heavily on lyrics as a starting point, building on Thrown's clean, bold, yet industrial aesthetics to create typography focused pieces.</p>
+                </div>
+            </div>
+            
+            <div id="project-content-iidf" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('iidf', -1)">&#8249;</span>
+                    <img id="iidf-inline-img" class="inline-main-img" src="iidfvinyl/1.png" onclick="openLightbox('iidf', state.iidf.index)" alt="If I Die First">
+                    <span class="inline-arrow" onclick="changeInlineImage('iidf', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="iidf-thumbnails"></div>
+                <div class="inline-desc"><p>Vinyl Packaging Design that included the process of handwriting each lyric in a scribble, horror style of type design. The same process was used for the background of the inside gatefold and back cover.</p></div>
+            </div>
+
+            <div id="project-content-vended" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('vended', -1)">&#8249;</span>
+                    <img id="vended-inline-img" class="inline-main-img" src="vendedmerch/1.png" onclick="openLightbox('vended', state.vended.index)" alt="Vended">
+                    <span class="inline-arrow" onclick="changeInlineImage('vended', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="vended-thumbnails"></div>
+                <div class="inline-desc"><p>Mix of tour merchandise for Vended throught the years. Most designs use the band's signature blue color, alongside modern streetwear elements, combined with the band's nu-metal aesthetics.</p></div>
+            </div>
+
+            <div id="project-content-grim" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('grim', -1)">&#8249;</span>
+                    <img id="grim-inline-img" class="inline-main-img" src="grim/1.png" onclick="openLightbox('grim', state.grim.index)" alt="Grim">
+                    <span class="inline-arrow" onclick="changeInlineImage('grim', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="grim-thumbnails"></div>
+                <div class="inline-desc"><p>Grim is an up and coming Romanian hat brand that decided to collaborate with me for their debut release into clothing design besides hat wear. Alongside the brand's owner we researched materials and warehouses that could supply unique cropping of materials alongside special details, such as the metal caps used around neck area and sleeves.</p></div>
+            </div>
+
+            <div id="project-content-underexile" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('underexile', -1)">&#8249;</span>
+                    <img id="underexile-inline-img" class="inline-main-img" src="underexilemerch/1.jpg" onclick="openLightbox('underexile', state.underexile.index)" alt="Under Exile">
+                    <span class="inline-arrow" onclick="changeInlineImage('underexile', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="underexile-thumbnails"></div>
+                <div class="inline-desc"><p>Merchandise collection + Poster Design for Under Exile’s USA Tour that was later also released online. The collection shows a great variety of color and garments, including alternate custom logos created specifically for these clothing pieces.</p></div>
+            </div>
+
+            <div id="project-content-deadawake" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('deadawake', -1)">&#8249;</span>
+                    <img id="deadawake-inline-img" class="inline-main-img" src="deadawake/1.png" onclick="openLightbox('deadawake', state.deadawake.index)" alt="Dead/Awake">
+                    <span class="inline-arrow" onclick="changeInlineImage('deadawake', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="deadawake-thumbnails"></div>
+                <div class="inline-desc"><p>Collection of Vinyl + CD Packaging and Single + Album Artworks for long time clients and more important friends in Dead/Awake. </p></div>
+            </div>
+
+            <div id="project-content-gaeven" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('gaeven', -1)">&#8249;</span>
+                    <img id="gaeven-inline-img" class="inline-main-img" src="gaevenart/1.jpg" onclick="openLightbox('gaeven', state.gaeven.index)" alt="Gaeven">
+                    <span class="inline-arrow" onclick="changeInlineImage('gaeven', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="gaeven-thumbnails"></div>
+                <div class="inline-desc"><p>Single Artworks' for local artist Gaeven. These pieces were created through printing of analogue layers that were then scanned and re-colored in Lightroom.</p></div>
+            </div>
+
+            <div id="project-content-halfme" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('halfme', -1)">&#8249;</span>
+                    <img id="halfme-inline-img" class="inline-main-img" src="halfme/1.png" onclick="openLightbox('halfme', state.halfme.index)" alt="Half Me">
+                    <span class="inline-arrow" onclick="changeInlineImage('halfme', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="halfme-thumbnails"></div>
+                <div class="inline-desc"><p>Half Me merchandise collections that have been spotted on tour in North America, Europe, Asia and Australia.</p></div>
+            </div>
+
+            <div id="project-content-deeznuts" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('deeznuts', -1)">&#8249;</span>
+                    <img id="deeznuts-inline-img" class="inline-main-img" src="deeznuts/1.png" onclick="openLightbox('deeznuts', state.deeznuts.index)" alt="Deez Nuts">
+                    <span class="inline-arrow" onclick="changeInlineImage('deeznuts', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="deeznuts-thumbnails"></div>
+                <div class="inline-desc"><p>Deez Nuts and I have a tradition of working together specifically on their tour dates t-shirts. For the past 3 European tours, this has been the case.</p></div>
+            </div>
+
+            <div id="project-content-voiles" class="inline-project-container project-content-container">
+                <div class="inline-slideshow-container">
+                    <span class="inline-arrow" onclick="changeInlineImage('voiles', -1)">&#8249;</span>
+                    <img id="voiles-inline-img" class="inline-main-img" src="voiles/one.jpg" onclick="openLightbox('voiles', state.voiles.index)" alt="Voiles">
+                    <span class="inline-arrow" onclick="changeInlineImage('voiles', 1)">&#8250;</span>
+                </div>
+                <div class="inline-thumbnails" id="voiles-thumbnails"></div>
+                <div class="inline-desc"><p>Experimenting with branding for Voiles' identity and logo. Also, analogue process of texture making for the band's debut EP.</p></div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="view-about" class="view-section">
+        <div class="half left-half">
+            <div class="about-left-layout">
+                <img src="pictureofme.jpg" alt="Mircea Nitescu">
+                <div class="about-stacked-text"><span><u>AB</u></span><span><u>OU</u></span><span><u>T</u></span></div>
+            </div>
+        </div>
+        <div class="half right-half">
+            <div class="about-bio">
+                <p>Mircea Nitescu, known under his nickname “Raiden Perspective”, is a multi-disciplinary designer, currently studying Graphic Design, for his Bachelor of Arts, over at ArtEZ, University the Arts, in Arnhem, the Netherlands. Born in Romania, Mircea has over 7 years of freelance experience within the music industry, working on commercial and branding elements for multiple labels and bands in the alternative music scene. He focuses on, merchandise design, poster design, packaging design for vinyl and CD, album/single art.</p>
+                <p>For the past 3 years, Mircea has decided to expand his practice and study abroad, learning to work more hands on, conceptually and with more theory in mind. In his experience abroad, he has already learnt multiple analogue techniques such as screen-printing, wood-cutting, metal-etching, riso printing, and new digital skills like 3D printing, photography and book design.</p>
+                <p>Mircea likes to spend his free time following his favourite football teams home and away, go to hardcore punk, hip-hop and metal shows, excercise in the gym and travel with his friends, all elements that power his love for graphic design and inspire him to create further.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="view-archive" class="view-section">
+        <div class="half left-half">
+            <div class="archive-grid left-archive-grid" id="archive-left-grid"></div>
+        </div>
+        <div class="half right-half">
+            <div class="archive-grid right-archive-grid" id="archive-right-grid"></div>
+        </div>
+    </div>
+
+    <div id="view-contact" class="view-section">
+        <div class="half left-half">
+            <div class="contact-container">
+                <a href="mailto:mircea4nitescu@gmail.com" class="contact-link"><u>MAIL</u></a>
+            </div>
+        </div>
+        <div class="half right-half">
+            <div class="contact-container">
+                <a href="https://instagram.com/raidenperspective" target="_blank" class="contact-link"><u>INSTA</u></a>
+            </div>
+        </div>
+    </div>
+
+    <div id="lightbox">
+        <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+        <span class="lightbox-arrow" id="lightbox-prev" onclick="changeImage(-1)">&#8249;</span>
+        <img id="lightbox-img" src="" alt="Expanded Image">
+        <video id="lightbox-video" autoplay loop muted playsinline controls style="display: none;"></video>
+        <span class="lightbox-arrow" id="lightbox-next" onclick="changeImage(1)">&#8250;</span>
+        
+        <div class="lightbox-thumbnails" id="lightbox-thumbnails"></div>
+    </div>
+
+    <script>
+        function isVideo(src) {
+            return /\.(mp4|mov|webm)$/i.test(src);
+        }
+
+        const state = {
+            formruin: { images: ["formruin/1.png", "formruin/2.png", "formruin/3.png", "formruin/4.png", "formruin/5.png", "formruin/6.png", "formruin/7.png", "formruin/8.png", "formruin/9.png", "formruin/10.png", "formruin/11.png", "formruin/12.png", "formruin/13.png", "formruin/14.png", "formruin/15.png", "formruin/16.png", "formruin/17.png", "formruin/18.png", "formruin/19.png", "formruin/20.png", "formruin/21.png", "formruin/22.png", "formruin/23.png", "formruin/24.png"], index: 0 },
+            artpeas: { images: ["artpeas/1.mp4", "artpeas/2.mp4", "artpeas/3.png"], index: 0 },
+            bouncebond: { images: ["bouncebond/1.jpg", "bouncebond/2.jpg", "bouncebond/3.jpg", "bouncebond/4.jpg", "bouncebond/5.jpg"], index: 0 },
+            punctuation: { images: ["punctuation/1.png", "punctuation/2.png", "punctuation/3.png"], index: 0 },
+            faultlines: { images: ["faultlines/0.JPG", "faultlines/1.JPG", "faultlines/2.JPG", "faultlines/3.JPG", "faultlines/4.JPG", "faultlines/5.JPG", "faultlines/6.JPG", "faultlines/7.JPG", "faultlines/8.JPG"], index: 0 },
+            protocol: { images: ["protocolcursive/1.JPG", "protocolcursive/2.JPG", "protocolcursive/3.JPG", "protocolcursive/4.JPG", "protocolcursive/5.JPG"], index: 0 },
+            strata: { images: ["strata/1.JPG", "strata/2.JPG", "strata/3.JPG", "strata/4.JPG", "strata/5.JPG"], index: 0 },
+            illegal: { images: ["illegal/1.mov", "illegal/2.png", "illegal/3.png", "illegal/4.png"], index: 0 },
+            crowdcontrol: { images: ["crowdcontrol/0.JPG", "crowdcontrol/1.JPG", "crowdcontrol/2.JPG", "crowdcontrol/3.JPG", "crowdcontrol/4.JPG", "crowdcontrol/5.JPG"], index: 0 },
+            
+            thrown: { images: ["thrown/speakers.png", "thrown/jerseyfront.png", "thrown/jerseyback.png", "thrown/lyricfront.png", "thrown/lyricback.png", "thrown/hoodieblack.png"], index: 0 },
+            iidf: { images: ["iidfvinyl/1.png", "iidfvinyl/2.png", "iidfvinyl/3.png"], index: 0 },
+            vended: { images: ["vendedmerch/1.png", "vendedmerch/2.png", "vendedmerch/3.png", "vendedmerch/4.png", "vendedmerch/5.png", "vendedmerch/6.png", "vendedmerch/7.png"], index: 0 },
+            grim: { images: ["grim/1.png", "grim/2.png", "grim/3.png", "grim/4.png"], index: 0 },
+            underexile: { images: ["underexilemerch/1.jpg", "underexilemerch/2.jpg", "underexilemerch/3.jpg", "underexilemerch/4.png", "underexilemerch/5.png", "underexilemerch/6.jpg"], index: 0 },
+            deadawake: { images: ["deadawake/1.png", "deadawake/2.png", "deadawake/3.png"], index: 0 },
+            gaeven: { images: ["gaevenart/1.jpg", "gaevenart/2.jpg", "gaevenart/3.jpg"], index: 0 },
+            halfme: { images: ["halfme/1.png", "halfme/2.png", "halfme/3.png", "halfme/4.png", "halfme/5.png"], index: 0 },
+            deeznuts: { images: ["deeznuts/1.png", "deeznuts/2.png", "deeznuts/3.png", "deeznuts/4.png"], index: 0 },
+            voiles: { images: ["voiles/one.jpg", "voiles/three.jpg", "voiles/two.jpg"], index: 0 }
+        };
+        
+ 
+        const archiveAllImages = [
+            "archive/1.png", "archive/2.png", "archive/3.png", "archive/4.png", "archive/5.png",
+            "archive/6.png", "archive/7.png", "archive/8.png", "archive/9.png", "archive/10.png",
+            "archive/11.png", "archive/12.png", "archive/13.png", "archive/14.png", "archive/15.png",
+            "archive/16.png", "archive/17.png", "archive/18.png", "archive/19.png", "archive/20.png",
+            "archive/21.png", "archive/22.png", "archive/23.png",
+            "archive/24.HEIC", "archive/25.HEIC", "archive/26.HEIC"
+        ];
+        let currentArchiveOrder = [];
+
+        function renderArchive() {
+            currentArchiveOrder = [...archiveAllImages];
+            for (let i = currentArchiveOrder.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentArchiveOrder[i], currentArchiveOrder[j]] = [currentArchiveOrder[j], currentArchiveOrder[i]];
+            }
+
+            const leftGrid = document.getElementById('archive-left-grid');
+            const rightGrid = document.getElementById('archive-right-grid');
+            leftGrid.innerHTML = '';
+            rightGrid.innerHTML = '';
+
+            const halfPoint = Math.ceil(currentArchiveOrder.length / 2);
+
+            currentArchiveOrder.forEach((src, idx) => {
+                const tile = document.createElement('div');
+                tile.className = 'archive-placeholder';
+                tile.style.backgroundImage = `url('${src}')`;
+                tile.onclick = () => openLightbox('archive', idx);
+
+                if (idx < halfPoint) leftGrid.appendChild(tile);
+                else rightGrid.appendChild(tile);
+            });
+        }
+
+
+        function initThumbnails(projectId) {
+            const container = document.getElementById(`${projectId}-thumbnails`);
+            if(!container) return;
+            container.innerHTML = ''; 
+            
+            state[projectId].images.forEach((src, idx) => {
+                let thumb;
+                if (isVideo(src)) {
+                    thumb = document.createElement('video');
+                    thumb.src = src;
+                    thumb.muted = true;
+                    thumb.playsInline = true;
+                    thumb.preload = 'metadata';
+                } else {
+                    thumb = document.createElement('img');
+                    thumb.src = src;
+                }
+                if (idx === state[projectId].index) thumb.classList.add('active-thumb');
+                thumb.onclick = (e) => {
+                    e.stopPropagation();
+                    setInlineImage(projectId, idx);
+                };
+                container.appendChild(thumb);
+            });
+        }
+        
+        Object.keys(state).forEach(project => initThumbnails(project));
+
+        function changeInlineImage(projectId, direction) {
+            let data = state[projectId];
+            data.index += direction;
+            if (data.index < 0) data.index = data.images.length - 1;
+            if (data.index >= data.images.length) data.index = 0;
+            updateInlineDisplay(projectId);
+        }
+
+        function setInlineImage(projectId, newIndex) {
+            state[projectId].index = newIndex;
+            updateInlineDisplay(projectId);
+        }
+
+        function updateInlineDisplay(projectId) {
+            let data = state[projectId];
+            const src = data.images[data.index];
+            const imgEl = document.getElementById(`${projectId}-inline-img`);
+            const vidEl = document.getElementById(`${projectId}-inline-video`);
+
+            if (isVideo(src) && vidEl) {
+                if (imgEl) imgEl.style.display = 'none';
+                vidEl.style.display = 'block';
+                if (vidEl.getAttribute('src') !== src) {
+                    vidEl.src = src;
+                }
+                vidEl.play().catch(() => {});
+            } else {
+                if (vidEl) {
+                    vidEl.pause();
+                    vidEl.style.display = 'none';
+                }
+                if (imgEl) {
+                    imgEl.style.display = 'block';
+                    imgEl.src = src;
+                }
+            }
+
+            const thumbs = document.getElementById(`${projectId}-thumbnails`).children;
+            for(let i=0; i<thumbs.length; i++) {
+                if(i === data.index) thumbs[i].classList.add('active-thumb');
+                else thumbs[i].classList.remove('active-thumb');
+            }
+        }
+
+        let activeCommission = null; 
+        let activeIndividual = null; 
+
+        function hideAllRightSide() {
+            document.getElementById('default-right-content').style.display = 'none';
+            document.querySelectorAll('.right-half .project-content-container, .right-half .inline-project-container').forEach(el => {
+                el.style.display = 'none';
+                el.querySelectorAll('video').forEach(v => v.pause());
+            });
+        }
+
+        function hideAllLeftSide() {
+            document.getElementById('default-left-content').style.display = 'none';
+            document.querySelectorAll('.left-half .project-content-container, .left-half .inline-project-container').forEach(el => {
+                el.style.display = 'none';
+                el.querySelectorAll('video').forEach(v => v.pause());
+            });
+        }
+
+        function playActiveVideoIfAny(projectId) {
+            const vidEl = document.getElementById(`${projectId}-inline-video`);
+            if (vidEl && vidEl.style.display !== 'none') {
+                vidEl.play().catch(() => {});
+            }
+        }
+
+        function previewCommissionProject(projectId) {
+            hideAllRightSide();
+            const content = document.getElementById(`project-content-${projectId}`);
+            if (content) {
+                content.style.display = 'flex';
+                playActiveVideoIfAny(projectId);
+            } else {
+                document.getElementById('default-right-content').style.display = 'block';
+            }
+        }
+
+        function restoreCommissionProject() {
+            hideAllRightSide();
+            const content = activeCommission ? document.getElementById(`project-content-${activeCommission}`) : null;
+            if (content) {
+                content.style.display = 'flex';
+                playActiveVideoIfAny(activeCommission);
+            } else {
+                document.getElementById('default-right-content').style.display = 'block';
+            }
+        }
+
+        function setCommissionProject(projectId) {
+            activeCommission = projectId;
+            document.querySelectorAll('.left-table .interactive-row').forEach(row => row.classList.remove('active-project'));
+            if (document.getElementById(`row-${projectId}`)) document.getElementById(`row-${projectId}`).classList.add('active-project');
+            restoreCommissionProject();
+        }
+
+        function previewIndividualProject(projectId) {
+            hideAllLeftSide();
+            const content = document.getElementById(`project-content-${projectId}`);
+            if (content) {
+                content.style.display = 'flex';
+                playActiveVideoIfAny(projectId);
+            } else {
+                document.getElementById('default-left-content').style.display = 'block';
+            }
+        }
+
+        function restoreIndividualProject() {
+            hideAllLeftSide();
+            const content = activeIndividual ? document.getElementById(`project-content-${activeIndividual}`) : null;
+            if (content) {
+                content.style.display = 'flex';
+                playActiveVideoIfAny(activeIndividual);
+            } else {
+                document.getElementById('default-left-content').style.display = 'block';
+            }
+        }
+
+        function setIndividualProject(projectId) {
+            activeIndividual = projectId;
+            document.querySelectorAll('.right-table .interactive-row').forEach(row => row.classList.remove('active-project'));
+            if (document.getElementById(`row-${projectId}`)) document.getElementById(`row-${projectId}`).classList.add('active-project');
+            restoreIndividualProject();
+        }
+
+        function showAbout() {
+            document.getElementById('view-work').style.display = 'none';
+            document.getElementById('view-archive').style.display = 'none';
+            document.getElementById('view-contact').style.display = 'none';
+            document.getElementById('view-about').style.display = 'flex';
+            
+            document.getElementById('btn-about').classList.add('active-about');
+            document.getElementById('btn-archive').classList.remove('active-archive');
+            document.getElementById('btn-contact').classList.remove('active-contact');
+        }
+
+        function showArchive() {
+            renderArchive();
+            document.getElementById('view-work').style.display = 'none';
+            document.getElementById('view-about').style.display = 'none';
+            document.getElementById('view-contact').style.display = 'none';
+            document.getElementById('view-archive').style.display = 'flex';
+            
+            document.getElementById('btn-archive').classList.add('active-archive');
+            document.getElementById('btn-about').classList.remove('active-about');
+            document.getElementById('btn-contact').classList.remove('active-contact');
+        }
+
+        function showContact() {
+            document.getElementById('view-work').style.display = 'none';
+            document.getElementById('view-about').style.display = 'none';
+            document.getElementById('view-archive').style.display = 'none';
+            document.getElementById('view-contact').style.display = 'flex';
+            
+            document.getElementById('btn-contact').classList.add('active-contact');
+            document.getElementById('btn-about').classList.remove('active-about');
+            document.getElementById('btn-archive').classList.remove('active-archive');
+        }
+
+        function goHome() {
+            if (window.innerWidth <= 768) {
+                const defLogo = document.querySelector('.mobile-logo.logo-default');
+                const hovLogo = document.querySelector('.mobile-logo.logo-hover');
+                if(defLogo && hovLogo) {
+                    defLogo.style.opacity = '0';
+                    hovLogo.style.opacity = '1';
+                    setTimeout(() => {
+                        defLogo.style.opacity = '1';
+                        hovLogo.style.opacity = '0';
+                    }, 300);
+                }
+            }
+
+            document.getElementById('view-work').style.display = 'flex';
+            document.getElementById('view-about').style.display = 'none';
+            document.getElementById('view-archive').style.display = 'none';
+            document.getElementById('view-contact').style.display = 'none';
+            
+            document.getElementById('btn-about').classList.remove('active-about');
+            document.getElementById('btn-archive').classList.remove('active-archive');
+            document.getElementById('btn-contact').classList.remove('active-contact');
+            
+            activeCommission = null;
+            activeIndividual = null;
+            restoreCommissionProject();
+            restoreIndividualProject();
+            
+            document.querySelectorAll('.interactive-row').forEach(row => row.classList.remove('active-project'));
+        }
+
+        /* --- LIGHTBOX LOGIC --- */
+        let currentLightboxIndex = 0;
+        let currentLightboxImages = [];
+
+        function openLightbox(projectId, index) {
+            if (projectId === 'archive') {
+                currentLightboxImages = currentArchiveOrder;
+            } else if (state[projectId]) {
+                currentLightboxImages = state[projectId].images;
+            } else {
+                const projectContainer = document.getElementById(`project-content-${projectId}`);
+                const images = projectContainer.querySelectorAll('.project-image-grid img');
+                currentLightboxImages = Array.from(images).map(img => img.src);
+            }
+            
+            currentLightboxIndex = index;
+            updateLightboxImage();
+            document.getElementById('lightbox').style.display = 'flex';
+        }
+
+        function renderLightboxThumbnails() {
+            const container = document.getElementById('lightbox-thumbnails');
+            container.innerHTML = '';
+
+            const total = currentLightboxImages.length;
+            if (total <= 1) return;
+
+            const maxVisible = 3;
+            const start = total > maxVisible
+                ? Math.min(currentLightboxIndex, total - maxVisible)
+                : 0;
+            const end = Math.min(start + maxVisible, total);
+            const remaining = total - end;
+
+            for (let idx = start; idx < end; idx++) {
+                const src = currentLightboxImages[idx];
+                let thumb;
+                if (isVideo(src)) {
+                    thumb = document.createElement('video');
+                    thumb.src = src;
+                    thumb.muted = true;
+                    thumb.playsInline = true;
+                    thumb.preload = 'metadata';
+                } else {
+                    thumb = document.createElement('img');
+                    thumb.src = src;
+                }
+                if (idx === currentLightboxIndex) thumb.classList.add('active-thumb');
+                thumb.onclick = (e) => {
+                    e.stopPropagation();
+                    setLightboxImage(idx);
+                };
+                container.appendChild(thumb);
+            }
+
+            if (remaining > 0) {
+                const moreBadge = document.createElement('div');
+                moreBadge.className = 'lightbox-more-count';
+                moreBadge.textContent = `+${remaining}`;
+                moreBadge.onclick = (e) => {
+                    e.stopPropagation();
+                    setLightboxImage(end);
+                };
+                container.appendChild(moreBadge);
+            }
+        }
+
+        function setLightboxImage(index) {
+            currentLightboxIndex = index;
+            updateLightboxImage();
+        }
+
+        function closeLightbox() {
+            const lbVid = document.getElementById('lightbox-video');
+            lbVid.pause();
+            document.getElementById('lightbox').style.display = 'none';
+        }
+
+        function changeImage(direction) {
+            currentLightboxIndex += direction;
+            if (currentLightboxIndex < 0) currentLightboxIndex = currentLightboxImages.length - 1;
+            if (currentLightboxIndex >= currentLightboxImages.length) currentLightboxIndex = 0;
+            updateLightboxImage();
+        }
+
+        function updateLightboxImage() {
+            const src = currentLightboxImages[currentLightboxIndex];
+            const lbImg = document.getElementById('lightbox-img');
+            const lbVid = document.getElementById('lightbox-video');
+
+            if (isVideo(src)) {
+                lbImg.style.display = 'none';
+                lbVid.style.display = 'block';
+                lbVid.src = src;
+                lbVid.play().catch(() => {});
+            } else {
+                lbVid.pause();
+                lbVid.style.display = 'none';
+                lbImg.style.display = 'block';
+                lbImg.src = src;
+            }
+            
+            renderLightboxThumbnails();
+        }
+
+        document.addEventListener('keydown', function(event) {
+            const lightbox = document.getElementById('lightbox');
+            if (lightbox.style.display === 'flex') {
+                if (event.key === 'ArrowLeft') changeImage(-1);
+                else if (event.key === 'ArrowRight') changeImage(1);
+                else if (event.key === 'Escape') closeLightbox();
+            }
+        });
+    </script>
+</body>
+</html>
